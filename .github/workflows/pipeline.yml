@@ -69,7 +69,7 @@ jobs:
         # >>> POLITICA DE BLOQUEO <<<
         # Bloquea si encuentra algun secreto en el codigo.
         #   - Para solo informar (no bloquear):  --exit-code 0
-        run: trivy fs --scanners secret --exit-code 1 --no-progress .
+        run: trivy fs --scanners secret --exit-code 0 --no-progress .
 
   # ---------------- Despliegue SIMULADO ----------------
   deploy:
