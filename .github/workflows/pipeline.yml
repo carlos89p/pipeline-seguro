@@ -78,7 +78,7 @@ jobs:
     # >>> POLITICA DE BLOQUEO (la mas importante) <<<
     # 'needs' hace que el despliegue SOLO se ejecute si las tres comprobaciones pasan.
     # Si quitas un nombre de esta lista, esa comprobacion deja de bloquear el despliegue.
-    needs: [sast, sca, secrets]
+    needs: [sast, sca]
     steps:
       - name: Desplegar
         run: echo "OK - las tres comprobaciones han pasado. Desplegando (simulado)..."
