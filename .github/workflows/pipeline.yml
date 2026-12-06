@@ -52,7 +52,7 @@ jobs:
         # Bloquea ante vulnerabilidades CRITICAL o HIGH.
         #   - Para relajar:   --severity CRITICAL
         #   - Para solo informar (no bloquear):  --exit-code 0
-        run: trivy fs --scanners vuln --severity CRITICAL --exit-code 1 --no-progress .
+        run: trivy fs --scanners vuln --severity CRITICAL,HIGH --exit-code 1 --no-progress .
 
   # ---------------- Secretos: credenciales en el codigo (tema 15) ----------------
   secrets:
@@ -69,7 +69,7 @@ jobs:
         # >>> POLITICA DE BLOQUEO <<<
         # Bloquea si encuentra algun secreto en el codigo.
         #   - Para solo informar (no bloquear):  --exit-code 0
-        run: trivy fs --scanners secret --exit-code 0 --no-progress .
+        run: trivy fs --scanners secret --exit-code 1 --no-progress .
 
   # ---------------- Despliegue SIMULADO ----------------
   deploy:
@@ -78,7 +78,7 @@ jobs:
     # >>> POLITICA DE BLOQUEO (la mas importante) <<<
     # 'needs' hace que el despliegue SOLO se ejecute si las tres comprobaciones pasan.
     # Si quitas un nombre de esta lista, esa comprobacion deja de bloquear el despliegue.
-    needs: [sast, sca]
+    needs: [sast, sca, secrets]
     steps:
       - name: Desplegar
         run: echo "OK - las tres comprobaciones han pasado. Desplegando (simulado)..."
