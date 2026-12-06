@@ -1,8 +1,8 @@
-# Aplicacion de ejemplo  —  DELIBERADAMENTE VULNERABLE (solo laboratorio)
+# Aplicacion de ejemplo — Laboratorio de seguridad
 import sqlite3
-import hashlib
 import yaml
 from flask import Flask, request
+from werkzeug.security import generate_password_hash
 import config
 
 app = Flask(__name__)
@@ -13,21 +13,21 @@ def buscar_usuario():
     nombre = request.args.get("nombre", "")
     con = sqlite3.connect("app.db")
     cur = con.cursor()
-    # VULNERABLE (SAST): inyeccion SQL por concatenacion de la entrada del usuario
-    cur.execute("SELECT * FROM usuarios WHERE nombre = '" + nombre + "'")
+    # SEGURO (SAST): consulta SQL parametrizada
+    cur.execute("SELECT * FROM usuarios WHERE nombre = ?", (nombre,))
     return str(cur.fetchall())
 
 
 def hash_password(password):
-    # VULNERABLE (SAST): MD5 es un hash rapido y roto para contrasenas
-    return hashlib.md5(password.encode()).hexdigest()
+    # SEGURO (SAST): hash de contrasenas mediante scrypt
+    return generate_password_hash(password, method="scrypt")
 
 
 @app.route("/config")
 def cargar_config():
     datos = request.args.get("datos", "{}")
-    # VULNERABLE (SAST): yaml.load sin Loader seguro
-    return str(yaml.load(datos))
+    # SEGURO (SAST): carga segura de YAML
+    return str(yaml.safe_load(datos))
 
 
 if __name__ == "__main__":
